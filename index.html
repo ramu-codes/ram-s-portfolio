@@ -1,18 +1,30 @@
- <!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;900&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
-
-    <title>Ramu Chaurasiya</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#080a0d" />
+    <script>
+      (() => {
+        let preference;
+        try { preference = localStorage.getItem("ram-theme"); } catch {}
+        document.documentElement.dataset.theme = preference === "light" || preference === "dark"
+          ? preference : (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      })();
+    </script>
+    <title>Ramu Chaurasiya | Software Engineer · Data &amp; AI</title>
+    <meta name="description" content="Ramu Chaurasiya is a final-year Computer Science and Engineering student working across full-stack development, data engineering and applied AI." />
+    <meta property="og:type" content="website" />
+    <link rel="canonical" href="https://ram-s-portfolio-olive.vercel.app/" />
+    <meta property="og:url" content="https://ram-s-portfolio-olive.vercel.app/" />
+    <meta property="og:title" content="Ramu Chaurasiya | Software Engineer · Data &amp; AI" />
+    <meta property="og:description" content="Explore Ramu Chaurasiya’s academic and engineering projects in full-stack development, data engineering and applied AI." />
+    <link rel="icon" type="image/svg+xml" href="/ram.svg" />
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"Person","name":"Ramu Chaurasiya","url":"https://ram-s-portfolio-olive.vercel.app/","sameAs":["https://github.com/ramu-codes","https://linkedin.com/in/ramu-chaurasiya-/","https://leetcode.com/u/ramu_codes/"]}
+    </script>
   </head>
-  <body class="font-sans bg-white text-gray-900">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

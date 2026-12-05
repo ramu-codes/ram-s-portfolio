@@ -1,0 +1,84 @@
+:root {
+  color-scheme: dark;
+  --background: #080a0d;
+  --background-secondary: #11151b;
+  --surface: #191e26;
+  --surface-elevated: #242b35;
+  --glass: rgba(25, 30, 38, .66);
+  --glass-strong: rgba(25, 30, 38, .92);
+  --text-primary: #f5f7fa;
+  --text-secondary: #b4becd;
+  --text-muted: #a0adbf;
+  --accent: #83d9cc;
+  --accent-secondary: #a5b4fc;
+  --accent-soft: rgba(131, 217, 204, .10);
+  --border: rgba(231, 241, 255, .15);
+  --border-highlight: rgba(239, 247, 255, .36);
+  --shadow: rgba(0, 0, 0, .35);
+  --rim: rgba(233, 242, 255, .10);
+  --reflection: rgba(227, 240, 255, .19);
+  --veil: rgba(4, 8, 12, .65);
+  --success: #75dda5;
+  --error: #fda4af;
+  --button-primary: #f3f7fa;
+  --button-primary-text: #11151b;
+  --teal: #83d9cc;
+  --blue: #acc9ff;
+  --indigo: #bfc3ff;
+  --amber: #f6c794;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+  --section-space: 68px;
+  --container-width: 1280px;
+  --radius-small: 12px;
+  --radius-medium: 18px;
+  --radius-large: 24px;
+  --radius-pill: 999px;
+  --ease: cubic-bezier(.2,.85,.25,1);
+  --fast: 150ms;
+  --normal: 250ms;
+  --slow: 400ms;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #f5f7fa;
+  --background-secondary: #e9edf4;
+  --surface: #fff;
+  --surface-elevated: #f8fafc;
+  --glass: rgba(255, 255, 255, .63);
+  --glass-strong: rgba(250, 252, 255, .94);
+  --text-primary: #152033;
+  --text-secondary: #48586e;
+  --text-muted: #52627a;
+  --accent: #086772;
+  --accent-secondary: #4940b1;
+  --accent-soft: rgba(8, 127, 140, .09);
+  --border: rgba(21, 32, 51, .14);
+  --border-highlight: rgba(255, 255, 255, .97);
+  --shadow: rgba(31, 45, 70, .13);
+  --rim: rgba(255, 255, 255, .73);
+  --reflection: rgba(255, 255, 255, .85);
+  --veil: rgba(37, 51, 70, .42);
+  --success: #176b40;
+  --error: #a52639;
+  --button-primary: #15233a;
+  --button-primary-text: #fff;
+  --teal: #086772;
+  --blue: #315c9e;
+  --indigo: #5043aa;
+  --amber: #875519;
+}
+
+@media (max-width: 1100px) {
+  :root { --section-space: 55px; }
+}
+
+@media (max-width: 650px) {
+  :root { --section-space: 42px; }
+}

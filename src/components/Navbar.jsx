@@ -1,117 +1,135 @@
-// src/components/Navbar.jsx
-import React, { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import { ChevronDown, Menu, Moon, Sun, X } from "lucide-react";
+import { profile } from "../data/profile";
 
-const navItems = [
-  { name: 'Home', href: '#home' },
-  { name: 'About', href: '#about' },
-  { name: 'Projects', href: '#projects' },
-  { name: 'Skills', href: '#skills' },
-  { name: 'Contact', href: '#contact' },
-];
+const primary = [["home", "Home"], ["about", "About"], ["projects", "Projects"], ["skills", "Skills"]];
+const secondary = [["education", "Education"], ["research", "Research"], ["experience", "Experience"], ["achievements", "Achievements"], ["training", "Certifications & Training"]];
+const destinations = new Set([...primary, ...secondary].map(([id]) => id));
 
-const Navbar = () => {
-  const [isOpen, setIsOpen] = useState(false);
+function Selection() {
+  return <motion.span layoutId="navigation-selection" className="nav-selection" transition={{ type: "spring", stiffness: 410, damping: 34 }} />;
+}
 
-  const toggleMenu = () => setIsOpen(!isOpen);
-  const handleNavLinkClick = () => setIsOpen(false);
+export default function Navbar({ openContact, theme, toggleTheme }) {
+  const [active, setActive] = useState("home");
+  const [panel, setPanel] = useState(null);
+  const more = useRef(null);
+  const mobile = useRef(null);
+  const shell = useRef(null);
 
+  useEffect(() => {
+    const sections = Array.from(document.querySelectorAll("main > section[id]"))
+      .filter((section) => destinations.has(section.id));
+    let frame = 0;
+
+    function measure() {
+      const bottom = shell.current.getBoundingClientRect().bottom;
+      document.documentElement.style.setProperty("--anchor-offset", `${Math.ceil(bottom + 16)}px`);
+      return bottom;
+    }
+
+    function track() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const bottom = measure();
+        if (window.scrollY < 16) {
+          setActive("home");
+          return;
+        }
+        const current = sections.findLast((section) => section.getBoundingClientRect().top <= bottom + 28);
+        setActive(current?.id ?? "home");
+      });
+    }
+
+    measure();
+    track();
+    const observer = new ResizeObserver(track);
+    observer.observe(shell.current);
+    window.addEventListener("scroll", track, { passive: true });
+    window.addEventListener("resize", track);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("scroll", track);
+      window.removeEventListener("resize", track);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!panel) return;
+    const dismiss = (event) => {
+      if (!shell.current?.contains(event.target)) setPanel(null);
+    };
+    const escape = (event) => {
+      if (event.key !== "Escape") return;
+      setPanel(null);
+      (panel === "more" ? more : mobile).current?.focus({ preventScroll: true });
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [panel]);
+
+  function navigate(event, id) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const section = document.getElementById(id);
+    if (!section) return;
+    event.preventDefault();
+    setPanel(null);
+    if (id !== "documents") setActive(id);
+    section.tabIndex = -1;
+    section.focus({ preventScroll: true });
+    if (location.hash !== `#${id}`) history.pushState(null, "", `#${id}`);
+    section.scrollIntoView();
+  }
+
+  function navLinks(items, animate = false) {
+    return items.map(([id, label]) => (
+      <a key={id} href={`#${id}`} className={`nav-link ${active === id ? "active" : ""}`}
+        aria-current={active === id ? "location" : undefined} onClick={(event) => navigate(event, id)}>
+        {animate && active === id && <Selection />}
+        <span>{label}</span>
+      </a>
+    ));
+  }
+
+  const moreActive = secondary.some(([id]) => id === active);
   return (
-    <nav
-      className="fixed top-0 left-0 w-full backdrop-blur-2xl z-50 transition-all duration-300 border-b"
-      style={{
-        background:
-          "linear-gradient(to right, rgba(15,23,42,0.85), rgba(26,38,55,0.78), rgba(15,23,42,0.85))",
-        borderColor: "rgba(99,102,241,0.15)",
-        boxShadow: "0 4px 30px rgba(0,0,0,0.25)",
-      }}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-
-          {/* Logo */}
-          <div className="flex-shrink-0 flex items-center">
-            <a
-              href="#home"
-              className="text-2xl font-black text-white tracking-wider hover:text-indigo-400 transition-colors"
-            >
-              Ram
-            </a>
-          </div>
-
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex md:items-center">
-            <div className="flex items-baseline space-x-6">
-              {navItems.map((item) => (
-                <a
-                  key={item.name}
-                  href={item.href}
-                  className="group relative px-2 py-2 text-base font-semibold text-slate-300/90 hover:text-indigo-400 transition-colors duration-200"
-                >
-                  {item.name}
-                  <span className="absolute bottom-0 left-0 w-full h-0.5 bg-indigo-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span>
-                </a>
-              ))}
-            </div>
-
-            {/* CTA Button */}
-            <a
-              href="#contact"
-              className="ml-8 px-5 py-2.5 bg-indigo-600 text-white text-sm font-semibold rounded-full shadow-lg hover:bg-indigo-700 transition-all duration-300 transform hover:scale-105"
-            >
-              Let's Connect
-            </a>
-          </div>
-
-          {/* Mobile Menu Button */}
-          <div className="md:hidden">
-            <button
-              onClick={toggleMenu}
-              aria-label={isOpen ? 'Close menu' : 'Open menu'}
-              className="inline-flex items-center justify-center p-2 rounded-md text-slate-300 hover:text-indigo-400 hover:bg-slate-700/40 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500 transition-colors"
-            >
-              {isOpen ? (
-                <X className="h-6 w-6" />
-              ) : (
-                <Menu className="h-6 w-6" />
-              )}
-            </button>
+    <header className="nav-wrap">
+      <nav className="nav-shell liquid-glass" ref={shell} aria-label="Main navigation">
+        <a className="brand" href="#home" onClick={(event) => navigate(event, "home")}><span className="brand-mark" aria-hidden="true">R</span>{profile.brand}</a>
+        <div className="desktop-nav">
+          {navLinks(primary, true)}
+          <button ref={more} className={`nav-link ${moreActive ? "active" : ""}`} type="button" aria-controls="more-nav" aria-expanded={panel === "more"} onClick={() => setPanel(panel === "more" ? null : "more")}>
+            {moreActive && <Selection />}
+            <span>More</span><ChevronDown size={15} aria-hidden="true" />
+          </button>
+          <div id="more-nav" className="nav-popover liquid-glass" hidden={panel !== "more"}>
+            {navLinks(secondary)}
           </div>
         </div>
-      </div>
-
-      {/* Mobile Menu Panel */}
-      <div
-        className={`${isOpen ? 'block' : 'hidden'} md:hidden backdrop-blur-2xl border-t border-slate-700/40`}
-        style={{
-          background:
-            "linear-gradient(to bottom, rgba(15,23,42,0.96), rgba(26,38,55,0.96))",
-        }}
-      >
-        <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
-          {navItems.map((item) => (
-            <a
-              key={item.name}
-              href={item.href}
-              onClick={handleNavLinkClick}
-              className="block px-3 py-2 rounded-md text-base font-medium text-slate-300 hover:bg-slate-700/40 hover:text-indigo-400 transition-colors"
-            >
-              {item.name}
-            </a>
-          ))}
-
-          {/* Mobile CTA */}
-          <a
-            href="#contact"
-            onClick={handleNavLinkClick}
-            className="block w-full text-center mt-2 px-3 py-2 border border-indigo-500 text-base font-medium rounded-md text-indigo-400 hover:bg-indigo-600 hover:text-white transition-all duration-300"
-          >
-            Let's Connect
-          </a>
+        <button className="icon-button theme-toggle" type="button" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}>
+          {theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}
+        </button>
+        <button className="button button-primary nav-cta" type="button" aria-haspopup="dialog" onClick={() => { setPanel(null); openContact(); }}>Let’s Connect</button>
+        <button ref={mobile} className="icon-button mobile-menu-button" type="button" aria-label={panel === "mobile" ? "Close menu" : "Open menu"} aria-expanded={panel === "mobile"} aria-controls="mobile-nav" onClick={() => setPanel(panel === "mobile" ? null : "mobile")}>
+          {panel === "mobile" ? <X size={21} /> : <Menu size={21} />}
+        </button>
+        <div id="mobile-nav" className={`mobile-nav liquid-glass ${panel === "mobile" ? "open" : ""}`}>
+          {navLinks([...primary, ...secondary, ["documents", "Resume & CV"]])}
+          <button className="button button-primary" type="button" aria-haspopup="dialog" onClick={() => {
+            mobile.current?.focus({ preventScroll: true });
+            setPanel(null);
+            openContact();
+          }}>Let’s Connect</button>
         </div>
-      </div>
-    </nav>
+      </nav>
+    </header>
   );
-};
-
-export default Navbar;
+}
